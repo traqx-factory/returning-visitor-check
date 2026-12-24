@@ -1,0 +1,37 @@
+name: Returning visitor check
+on:
+  workflow_dispatch:
+    inputs:
+      old: { description: "Rehearsal: address of the old version", default: "" }
+      new: { description: "Rehearsal: address of the new version", default: "" }
+      expect: { description: "Rehearsal: good or broken", default: "good" }
+      plain: { description: "Allow file names without fingerprints: yes or no", default: "no" }
+      skip: { description: "Rehearsal: pages to leave out", default: "" }
+      live: { description: "Live: text the new home page will contain. Publish when the wait step starts", default: "" }
+permissions: { contents: read }
+jobs:
+  check:
+    strategy: { fail-fast: false, matrix: { browser: [chromium, webkit] } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { BROWSER: "${{ matrix.browser }}", OLD: "${{ inputs.old }}", NEW: "${{ inputs.new }}", EXPECT: "${{ inputs.expect }}", PLAIN_NAMES: "${{ inputs.plain }}", SKIP: "${{ inputs.skip }}", LIVE_TEXT: "${{ inputs.live }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Rehearse
+        if: inputs.new != ''
+        run: node check.cjs rehearse "$OLD" "$NEW"
+      - name: First visit to the live site
+        if: inputs.live != ''
+        run: node check.cjs before
+      - name: Wait for the new version
+        if: inputs.live != ''
+        run: node check.cjs wait "$LIVE_TEXT"
+      - name: Second visit in the same browser
+        if: inputs.live != ''
+        run: node check.cjs after
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "shots-${{ matrix.browser }}", path: shots, retention-days: 7, if-no-files-found: ignore }
