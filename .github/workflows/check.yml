@@ -11,7 +11,7 @@ on:
 permissions: { contents: read }
 jobs:
   check:
-    strategy: { fail-fast: false, matrix: { browser: [chromium, webkit] } }
+    strategy: { fail-fast: false, matrix: { browser: [chromium, firefox] } }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env: { BROWSER: "${{ matrix.browser }}", OLD: "${{ inputs.old }}", NEW: "${{ inputs.new }}", EXPECT: "${{ inputs.expect }}", PLAIN_NAMES: "${{ inputs.plain }}", SKIP: "${{ inputs.skip }}", LIVE_TEXT: "${{ inputs.live }}" }
