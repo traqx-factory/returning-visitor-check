@@ -55,9 +55,10 @@ const compare = async (site, pages, back) => {
   if (mode === 'wait') {
     // Cloudflare hands out a new version over some seconds, page by page. Wait until every page loads the preview's files, three times running.
     const files = async u => [...(await (await fetch(u, { cache: 'no-store' })).text()).matchAll(/<(?:link|script)\b[^>]*\s(?:href|src)="([^"]+\.(?:css|js))"/g)].map(m => m[1]).join();
-    const pages = await list(a), want = await each(pages, p => files(a + p)); let good = 0;
-    for (const end = Date.now() + 12 * 60e3; Date.now() < end; await sleep(5000)) {
-      const now = await each(pages, p => files(LIVE + p).catch(() => '')), old = pages.filter(p => now[p] !== want[p]);
+    const pages = await list(a); let good = 0;
+    for (const end = Date.now() + 12 * 60e3; Date.now() < end; await sleep(4000)) {
+      // The preview is read each time too, because its notices page is the live one and changes with it.
+      const [now, want] = await Promise.all([LIVE, a].map(x => each(pages, p => files(x + p).catch(() => x)))), old = pages.filter(p => now[p] !== want[p]);
       good = old.length ? 0 : good + 1; console.log(new Date().toISOString(), old.length, 'pages still old', old.length < 9 ? old.join(' ') : '');
       if (good === 3) return;
     }
