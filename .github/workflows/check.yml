@@ -7,7 +7,7 @@ on:
       expect: { description: "Rehearsal: good or broken", default: "good" }
       plain: { description: "Allow file names without fingerprints: yes or no", default: "no" }
       skip: { description: "Rehearsal: pages to leave out", default: "" }
-      live: { description: "Live: text the new home page will contain. Publish when the wait step starts", default: "" }
+      live: { description: "Live: address of the new version's preview. Publish when the wait step starts", default: "" }
 permissions: { contents: read }
 jobs:
   check:

@@ -1,7 +1,7 @@
 // Does someone who has visited before see the new site as it should be? A fresh browser can't show this fault.
 //   node check.cjs rehearse OLD NEW   opens every page of OLD, swaps in NEW at the same address, and opens them again in the same browser
 //   node check.cjs before             opens every page of the live site and keeps the browser's saved files
-//   node check.cjs wait TEXT          waits until the live home page contains TEXT
+//   node check.cjs wait PREVIEW       waits until every live page is the version at PREVIEW
 //   node check.cjs after              opens every live page again with those saved files
 // The second visit must look the same, and use the same files, as a browser that has never been here.
 const pw = require('playwright'), http = require('http'), fs = require('fs'), crypto = require('crypto');
@@ -52,7 +52,17 @@ const compare = async (site, pages, back) => {
 };
 (async () => {
   const [mode, a, z] = process.argv.slice(2);
-  if (mode === 'wait') { for (const end = Date.now() + 12 * 60e3; Date.now() < end; await sleep(4000)) if ((await (await fetch(LIVE + '/', { cache: 'no-store' })).text()).includes(a)) { await sleep(15000); return console.log('The new version is live'); } throw new Error('The new version never appeared'); }
+  if (mode === 'wait') {
+    // Cloudflare hands out a new version over some seconds, page by page. Wait until every page loads the preview's files, three times running.
+    const files = async u => [...(await (await fetch(u, { cache: 'no-store' })).text()).matchAll(/<(?:link|script)\b[^>]*\s(?:href|src)="([^"]+\.(?:css|js))"/g)].map(m => m[1]).join();
+    const pages = await list(a), want = await each(pages, p => files(a + p)); let good = 0;
+    for (const end = Date.now() + 12 * 60e3; Date.now() < end; await sleep(5000)) {
+      const now = await each(pages, p => files(LIVE + p).catch(() => '')), old = pages.filter(p => now[p] !== want[p]);
+      good = old.length ? 0 : good + 1; console.log(new Date().toISOString(), old.length, 'pages still old', old.length < 9 ? old.join(' ') : '');
+      if (good === 3) return;
+    }
+    throw new Error('The new version never reached every page');
+  }
   if (mode === 'rehearse') {
     let from = a; const pages = await list(z);
     // Stands in for the live site: pages are always fresh, and everything else may be kept for four hours, as it was when this went wrong.
