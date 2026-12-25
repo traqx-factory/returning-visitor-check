@@ -1,5 +1,5 @@
 name: Look at a public page at phone and computer width
-on: { push: { branches: [sign-up-look] } }
+on: { push: { branches: [own-window-look] } }
 permissions: { contents: read }
 jobs:
   look:
