@@ -1,5 +1,5 @@
 name: Look at a public page at phone and computer width
-on: { push: { branches: [own-window-look] } }
+on: { push: { branches: [ledger-errands-look] } }
 permissions: { contents: read }
 jobs:
   look:
