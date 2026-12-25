@@ -11,7 +11,7 @@ const sizes = { phone: devices['iPhone 13'], computer: { viewport: { width: 1366
     const r = await page.goto(url, { waitUntil: 'load', timeout: 45000 })
     await page.waitForTimeout(4000)
     await page.screenshot({ path: `out/${p}-${s}-top.png` })
-    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise(r => setTimeout(r, 150)) } scrollTo(0, 0) })
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo(0, y); await new Promise(r => setTimeout(r, 600)) } scrollTo(0, 0) })
     await page.waitForTimeout(1500)
     await page.screenshot({ path: `out/${p}-${s}-full.png`, fullPage: true })
     console.log(p, s, 'ORDER', JSON.stringify(await page.$$eval('article', a => a.map(x => (x.querySelector('h2,h3,h4')||x).textContent.trim())), null, 1))
